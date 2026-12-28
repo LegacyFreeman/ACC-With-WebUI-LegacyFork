@@ -1,0 +1,21 @@
+{
+  "$schema": "./webui/node_modules/@biomejs/biome/configuration_schema.json",
+  "extends": ["./biome.shared.json"],
+  "root": true,
+  "files": {
+    "includes": [
+      "scripts/**/*.js",
+      "scripts/**/*.mjs",
+      "scripts/**/*.cjs",
+      "!webui",
+      "!crowdin"
+    ]
+  },
+  "linter": {
+    "rules": {
+      "suspicious": {
+        "noRedundantUseStrict": "off"
+      }
+    }
+  }
+}

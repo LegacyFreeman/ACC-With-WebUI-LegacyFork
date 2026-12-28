@@ -59,6 +59,11 @@ jobs:
             crowdin:
               - 'crowdin/**'
 
+      - name: Verify (svelte-check + lint)
+        run: |
+          npm ci --prefix=webui
+          npm run verify
+
       - name: Build Module Assets
         env:
           CROWDIN_CHANGED: ${{ steps.filter.outputs.crowdin }}
@@ -118,6 +123,17 @@ jobs:
           echo "::error title=No changes committed::Working directory is clean. No changes found to commit."
           exit 1
 
+      - name: Point tag at the version bump commit
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          RELEASE_SHA: ${{ steps.create_commit.outputs.sha }}
+        run: |
+          gh api \
+            -X PATCH \
+            "repos/$GITHUB_REPOSITORY/git/refs/tags/$TAG" \
+            -f sha="$RELEASE_SHA" \
+            -F force=true
+
       - name: Generate cryptographic attestations
         if: ${{ github.event_name == 'push' || inputs.create_release }}
         uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
@@ -127,7 +143,7 @@ jobs:
 
       - name: Create GitHub Release
         if: ${{ github.event_name == 'push' || inputs.create_release }}
-        uses: softprops/action-gh-release@88b783939ccdbabad21b9a37510aed7fad5f2e60 # v3.0.5
+        uses: softprops/action-gh-release@76df9a0d4636bcedaa4271df5a97749b18adabf5 # v3.0.6
         with:
           tag_name: ${{ steps.metadata.outputs.version }}
           name: Release ${{ steps.metadata.outputs.version }} (${{ steps.metadata.outputs.version_code }})
